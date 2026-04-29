@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мирный атом — Главная</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #ffffff, #e2e7f0, #2a5298);
+            --text: #1a1a1a;
+            --glass: rgba(255, 255, 255, 0.4);
+            --accent: #21a1f1;
+            --header-bg: rgba(255, 255, 255, 0.3);
+        }
+
+        body.dark-mode {
+            --bg: radial-gradient(circle at top left, #1a1a1a, #0a0a0a, #000000);
+            --text: #f0f0f0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --header-bg: rgba(0, 0, 0, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            background: var(--bg); background-attachment: fixed; color: var(--text);
+            display: grid; 
+            grid-template-columns: 200px 1fr 200px;
+            column-gap: 30px; 
+            grid-template-areas: "header header header" "ad-l main ad-r" "footer footer footer";
+            min-height: 100vh;
+        }
+
+        .page-exit { pointer-events: none; animation: zoomOut 0.7s forwards; }
+        @keyframes zoomOut { to { transform: scale(0.85); opacity: 0; filter: blur(20px); } }
+
+        header { 
+            grid-area: header; background: var(--header-bg); backdrop-filter: blur(15px);
+            text-align: center; padding: 4rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 100; margin-bottom: 20px;
+        }
+
+        .ad-side { 
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center; z-index: 50;
+            margin: 20px 0; border-radius: 20px;
+        }
+        .ad-side::before {
+            content: "РЕКЛАМА"; font-size: 1.2rem; opacity: 0.3; letter-spacing: 10px;
+            writing-mode: vertical-rl; text-orientation: mixed; font-weight: bold; color: var(--text);
+        }
+        .ad-l { grid-area: ad-l; border: 1px solid rgba(255, 255, 255, 0.1); margin-left: 20px; }
+        .ad-r { grid-area: ad-r; border: 1px solid rgba(255, 255, 255, 0.1); margin-right: 20px; }
+
+        main { 
+            grid-area: main; padding: 2rem 0;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); 
+            gap: 3.5rem; 
+        }
+
+        .ad-card { 
+            background: var(--glass); border-radius: 24px; overflow: hidden; 
+            backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; position: relative;
+        }
+        .ad-card:hover { transform: translateY(-12px) scale(1.03); box-shadow: 0 25px 50px rgba(0,0,0,0.2); }
+        .ad-image { aspect-ratio: 16 / 9; background-size: cover; background-position: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        
+        .ad-content { padding: 2.5rem; flex-grow: 1; display: flex; flex-direction: column; gap: 1.2rem; }
+        .ad-content h2 { font-size: 1.6rem; color: var(--accent); }
+        .ad-content p { line-height: 1.7; opacity: 0.9; margin-bottom: auto; }
+
+        .cta-button { 
+            align-self: flex-start; margin-top: 2rem;
+            padding: 0.9rem 2.5rem; background: var(--glass);
+            color: var(--text); text-decoration: none; border-radius: 50px; font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer;
+        }
+
+        /* УПРАВЛЕНИЕ: КНОПКИ ТЕМА, ШРИФТ И АВТОР */
+        .controls { 
+            position: fixed; 
+            bottom: 40px; 
+            right: 40px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 25px; 
+            z-index: 1000; 
+        }
+
+        .control-btn { 
+            padding: 1.2rem; 
+            background: var(--glass); 
+            backdrop-filter: blur(10px); 
+            border-radius: 50px; 
+            border: 1px solid rgba(255, 255, 255, 0.4); 
+            color: var(--text); 
+            cursor: pointer; 
+            min-width: 220px; 
+            font-weight: bold; 
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            text-decoration: none; /* Для кнопки-ссылки */
+            display: block;
+        }
+        .control-btn:hover { transform: scale(1.05); border-color: var(--accent); }
+
+        footer { grid-area: footer; text-align: center; padding: 4rem; background: var(--header-bg); backdrop-filter: blur(15px); color: var(--text); border-top: 1px solid rgba(255, 255, 255, 0.2); margin-top: 40px; }
+
+        @media (max-width: 1100px) { body { grid-template-columns: 1fr; grid-template-areas: "header" "main" "footer"; column-gap: 0; } .ad-side { display: none; } main { padding: 2rem; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Мирный атом</h1>
+    <p>Открываем тайны атомной энергии для лучшего завтра</p>
+</header>
+
+<div class="controls">
+    <a href="https://vk.ru/deathlones" target="_blank" class="control-btn">VK автора</a>
+    
+    <button id="theme-btn" class="control-btn" onclick="toggleTheme(event)">🌑 Тема</button>
+    <button class="control-btn" onclick="increaseFont(event)">🔍 Шрифт</button>
+</div>
+
+<aside class="ad-side ad-l"></aside>
+<aside class="ad-side ad-r"></aside>
+
+<main>
+    <article class="ad-card">
+        <div class="ad-image" style="background-image: url('trend_nuclear_power_plant.png');"></div>
+        <div class="ad-content">
+            <h2>Энергия будущего</h2>
+            <p>Узнайте, как АЭС помогают планете сохранять чистый воздух и бороться с изменениями климата.</p>
+            <a href="contact.html" onclick="navTo('contact.html', event)" class="cta-button">Узнать больше</a>
+        </div>
+    </article>
+    <article class="ad-card">
+        <div class="ad-image" style="background-image: url('d24446923030b65a2e3ea5cf69894bc8.jpg');"></div>
+        <div class="ad-content">
+            <h2>Атом в медицине</h2>
+            <p>Технологии, которые спасают жизни людей каждый день: от диагностики до лучевой терапии.</p>
+            <a href="therapy.html" onclick="navTo('therapy.html', event)" class="cta-button">Как это работает</a>
+        </div>
+    </article>
+    <article class="ad-card">
+        <div class="ad-image" style="background-image: url('scale_1200.png');"></div>
+        <div class="ad-content">
+            <h2>Исследования</h2>
+            <p>Квантовые компьютеры и новые материалы — ядерная наука открывает горизонты непознанного.</p>
+            <a href="history.html" onclick="navTo('history.html', event)" class="cta-button">Открытия</a>
+        </div>
+    </article>
+    <article class="ad-card">
+        <div class="ad-image" style="background-image: url('maxresdefault.jpg');"></div>
+        <div class="ad-content">
+            <h2>Безопасность</h2>
+            <p>Как работают современные системы защиты: многоуровневые барьеры и пассивная безопасность.</p>
+            <a href="securityatom.html" onclick="navTo('securityatom.html', event)" class="cta-button">Стандарты</a>
+        </div>
+    </article>
+    <article class="ad-card">
+        <div class="ad-image" style="background-image: url('customers-filling-up-survey-form-illustration-flat-vector.jpg');"></div>
+        <div class="ad-content">
+            <h2>Ваш голос</h2>
+            <p>Пройдите наш интерактивный опрос и помогите нам сделать атомную энергию понятнее.</p>
+            <a href="test.html" onclick="navTo('test.html', event)" class="cta-button">Пройти опрос</a>
+        </div>
+    </article>
+    <article class="ad-card">
+        <div class="ad-image" style="background-image: url('04db34ea-4fe2-4523-ac99-a618f4fad69a.jpg');"></div>
+        <div class="ad-content">
+            <h2>Атомная Клик-Игра</h2>
+            <p>Попробуйте себя в роли оператора АЭС! Управляйте мощностью и следите за стабильностью системы.</p>
+            <a href="game.html" onclick="navTo('game.html', event)" class="cta-button">Запустить игру</a>
+        </div>
+    </article>
+</main>
+
+<footer><p>© 2026 Мирный атом. Безопасность и прогресс.</p></footer>
+
+<script>
+    function applySettings() {
+        const isDark = localStorage.getItem('darkTheme') === 'true';
+        document.body.classList.toggle('dark-mode', isDark);
+        const btn = document.getElementById('theme-btn');
+        if(btn) btn.innerText = isDark ? "☀️ Светлая" : "🌑 Темная";
+        document.documentElement.style.fontSize = (localStorage.getItem('fontSize') || '16') + 'px';
+    }
+
+    function toggleTheme(event) {
+        if(event) event.preventDefault();
+        localStorage.setItem('darkTheme', !document.body.classList.contains('dark-mode'));
+        applySettings();
+    }
+
+    function increaseFont(event) {
+        if(event) event.preventDefault();
+        let s = parseInt(window.getComputedStyle(document.documentElement).fontSize);
+        localStorage.setItem('fontSize', s >= 28 ? 16 : s + 4);
+        applySettings();
+    }
+
+    function navTo(url, event) {
+        if(event) event.preventDefault();
+        localStorage.setItem('scrollPos', window.scrollY);
+        document.body.classList.add('page-exit');
+        setTimeout(() => { window.location.href = url; }, 600);
+    }
+
+    function restoreScroll() {
+        const pos = localStorage.getItem('scrollPos');
+        if(pos) {
+            window.scrollTo({ top: parseInt(pos), behavior: 'instant' });
+            localStorage.removeItem('scrollPos');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        applySettings();
+        setTimeout(restoreScroll, 50);
+    });
+</script>
+</body>
+</html>

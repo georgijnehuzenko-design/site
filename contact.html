@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мирный атом — Подробнее</title>
+    <style>
+        :root {
+            /* Синий дизайн Aero Frost */
+            --bg: radial-gradient(circle at top left, #ffffff, #e2e7f0, #2a5298);
+            --text: #1a1a1a;
+            --glass: rgba(255, 255, 255, 0.3); /* Жидкое стекло */
+            --accent: #21a1f1;
+            --header-bg: rgba(255, 255, 255, 0.2);
+            --max-content-width: 1000px;
+        }
+
+        body.dark-mode {
+            --bg: radial-gradient(circle at top left, #1a1a1a, #0a0a0a, #000000);
+            --text: #f0f0f0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --header-bg: rgba(0, 0, 0, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            background: var(--bg);
+            background-attachment: fixed;
+            color: var(--text);
+            display: grid;
+            grid-template-columns: 200px 1fr 200px;
+            grid-template-rows: auto 1fr auto;
+            grid-template-areas: "header header header" "ad-l main ad-r" "footer footer footer";
+            min-height: 100vh;
+        }
+
+        /* Анимация перехода */
+        .page-exit {
+            pointer-events: none;
+            animation: zoomOut 0.7s forwards;
+        }
+        @keyframes zoomOut {
+            to { transform: scale(0.85); opacity: 0; filter: blur(20px); }
+        }
+
+        header { 
+            grid-area: header; 
+            background: var(--header-bg); 
+            backdrop-filter: blur(15px);
+            text-align: center; padding: 3rem 1rem; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+        }
+        header h1, header p { color: var(--text); }
+
+        /* Сайдбары с надписью РЕКЛАМА */
+        .ad-side { 
+            background: rgba(255, 255, 255, 0.02); 
+            backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center; 
+            z-index: 50;
+        }
+        .ad-side::before {
+            content: "РЕКЛАМА"; font-size: 1.2rem; opacity: 0.2; letter-spacing: 10px;
+            writing-mode: vertical-rl; text-orientation: mixed; font-weight: bold; color: var(--text);
+        }
+        .ad-l { grid-area: ad-l; border-right: 1px solid rgba(255, 255, 255, 0.05); }
+        .ad-r { grid-area: ad-r; border-left: 1px solid rgba(255, 255, 255, 0.05); }
+
+        main { grid-area: main; padding: 2.5rem; display: flex; justify-content: center; align-items: flex-start; }
+
+        /* Карточка в стиле Жидкого стекла */
+        .full-card {
+            background: var(--glass);
+            max-width: var(--max-content-width);
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .full-card img { 
+            width: 100%; height: auto; aspect-ratio: 21 / 9; 
+            object-fit: cover; display: block; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-content { padding: 3.5rem; }
+        .card-title { font-size: 2.8rem; margin-bottom: 2rem; color: var(--accent); line-height: 1.2; font-weight: 800; }
+        .text-section { margin-bottom: 2.5rem; }
+        .text-section h3 { margin-bottom: 1rem; color: var(--accent); font-size: 1.6rem; font-weight: 700; }
+        .card-text { font-size: 1.2rem; line-height: 1.8; margin-bottom: 1.5rem; opacity: 0.9; }
+
+        /* ИСПРАВЛЕННАЯ КНОПКА: СТЕКЛЯННАЯ ВМЕСТО ОРАНЖЕВОЙ */
+        .cta-button {
+            display: inline-block; 
+            margin-top: 2rem;
+            padding: 1rem 3rem; 
+            background: var(--glass);
+            color: var(--text); 
+            text-decoration: none; 
+            border-radius: 50px; 
+            font-weight: 700; 
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); 
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .cta-button:hover { 
+            background: rgba(255, 255, 255, 0.4); 
+            border-color: var(--accent);
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Управление */
+        .controls { 
+            position: fixed; bottom: 40px; right: 40px; 
+            display: flex; flex-direction: column; gap: 25px; z-index: 1000; 
+        }
+        .control-btn {
+            padding: 1.2rem; background: var(--glass); backdrop-filter: blur(10px);
+            border-radius: 50px; border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--text); cursor: pointer; min-width: 220px; font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        footer { 
+            grid-area: footer; text-align: center; padding: 3rem; 
+            background: var(--header-bg); backdrop-filter: blur(15px); 
+            color: var(--text); border-top: 1px solid rgba(255, 255, 255, 0.1); 
+            opacity: 0.6;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 1100px) {
+            body { grid-template-columns: 1fr; grid-template-areas: "header" "main" "footer"; }
+            .ad-side { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Мирный атом</h1>
+    <p>Энергия, которая созидает</p>
+</header>
+
+<div class="controls">
+    <button id="theme-btn" class="control-btn" onclick="toggleTheme(event)">🌑 Тема</button>
+    <button class="control-btn" onclick="increaseFont(event)">🔍 Шрифт</button>
+</div>
+
+<aside class="ad-side ad-l"></aside>
+<aside class="ad-side ad-r"></aside>
+
+<main>
+    <article class="full-card">
+        <img src="trend_nuclear_power_plant.png" alt="Атомная электростанция">
+        <div class="card-content">
+            <h2 class="card-title">Будущее планеты в энергии атома</h2>
+            
+            <div class="text-section">
+                <p class="card-text">
+                    Атомная энергетика сегодня — это фундамент глобальной экологической безопасности. В условиях климатического кризиса АЭС остаются единственным источником генерации, который практически не выбрасывает углекислый газ.
+                </p>
+            </div>
+
+            <div class="text-section">
+                <h3>Безопасность и технологии</h3>
+                <p class="card-text">
+                    Современные реакторы оснащены пассивными системами защиты. Это означает, что даже при полном обесточивании системы охлаждения продолжат работать под действием естественных сил природы, таких как гравитация.
+                </p>
+            </div>
+
+            <div class="text-section">
+                <h3>Вклад в экологию</h3>
+                <p class="card-text">
+                    Одна средняя АЭС предотвращает выброс до 15 миллионов тонн CO2 в год. Мирный атом помогает сохранить наши леса и реки чистыми для будущих поколений.
+                </p>
+            </div>
+
+            <button onclick="navTo('index.html', event)" class="cta-button">← На главную</button>
+        </div>
+    </article>
+</main>
+
+<footer><p>© 2026 Мирный атом. Безопасность и прогресс.</p></footer>
+
+<script>
+    function applySettings() {
+        const isDark = localStorage.getItem('darkTheme') === 'true';
+        const btn = document.getElementById('theme-btn');
+        document.body.classList.toggle('dark-mode', isDark);
+        if(btn) btn.innerText = isDark ? "☀️ Светлая" : "🌑 Темная";
+        document.documentElement.style.fontSize = (localStorage.getItem('fontSize') || '16') + 'px';
+    }
+
+    function toggleTheme(event) {
+        if(event) event.preventDefault();
+        localStorage.setItem('darkTheme', !document.body.classList.contains('dark-mode'));
+        applySettings();
+    }
+
+    function increaseFont(event) {
+        if(event) event.preventDefault();
+        let s = parseInt(window.getComputedStyle(document.documentElement).fontSize);
+        localStorage.setItem('fontSize', s >= 28 ? 16 : s + 4);
+        applySettings();
+    }
+
+    function navTo(url, event) {
+        if(event) event.preventDefault();
+        localStorage.setItem('scrollPos', window.scrollY);
+        document.body.classList.add('page-exit');
+        setTimeout(() => { window.location.href = url; }, 600);
+    }
+
+    function restoreScroll() {
+        const pos = localStorage.getItem('scrollPos');
+        if(pos) {
+            window.scrollTo({ top: parseInt(pos), behavior: 'instant' });
+            localStorage.removeItem('scrollPos');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        applySettings();
+        setTimeout(restoreScroll, 50);
+    });
+</script>
+</body>
+</html>

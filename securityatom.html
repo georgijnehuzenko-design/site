@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Безопасность — Мирный атом</title>
+    <style>
+        :root {
+            /* Жидкое стекло Aero Frost */
+            --bg: radial-gradient(circle at top left, #ffffff, #e2e7f0, #2a5298);
+            --text: #1a1a1a;
+            --glass: rgba(255, 255, 255, 0.4);
+            --accent: #21a1f1;
+            --header-bg: rgba(255, 255, 255, 0.3);
+            --max-content-width: 1000px;
+        }
+
+        body.dark-mode {
+            --bg: radial-gradient(circle at top left, #1a1a1a, #0a0a0a, #000000);
+            --text: #f0f0f0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --header-bg: rgba(0, 0, 0, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            background: var(--bg); background-attachment: fixed; color: var(--text);
+            display: grid; 
+            grid-template-columns: 200px 1fr 200px;
+            column-gap: 30px; 
+            grid-template-areas: "header header header" "ad-l main ad-r" "footer footer footer";
+            min-height: 100vh;
+        }
+
+        /* Анимация перехода */
+        .page-exit { pointer-events: none; animation: zoomOut 0.7s forwards; }
+        @keyframes zoomOut { to { transform: scale(0.85); opacity: 0; filter: blur(20px); } }
+
+        header { 
+            grid-area: header; background: var(--header-bg); backdrop-filter: blur(15px);
+            text-align: center; padding: 4rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 100; margin-bottom: 20px;
+        }
+        header h1, header p { color: var(--text); }
+
+        /* Сайдбары с надписью РЕКЛАМА */
+        .ad-side { 
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center; z-index: 50;
+            margin: 20px 0; border-radius: 20px;
+        }
+        .ad-side::before {
+            content: "РЕКЛАМА"; font-size: 1.2rem; opacity: 0.3; letter-spacing: 10px;
+            writing-mode: vertical-rl; text-orientation: mixed; font-weight: bold; color: var(--text);
+        }
+        .ad-l { grid-area: ad-l; border: 1px solid rgba(255, 255, 255, 0.1); margin-left: 20px; }
+        .ad-r { grid-area: ad-r; border: 1px solid rgba(255, 255, 255, 0.1); margin-right: 20px; }
+
+        main { grid-area: main; padding: 2rem 0; display: flex; justify-content: center; align-items: flex-start; }
+
+        /* Основная стеклянная карточка */
+        .full-card {
+            background: var(--glass);
+            max-width: var(--max-content-width);
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(25px) saturate(180%);
+            border-top: 1px solid rgba(255, 255, 255, 0.7);
+            border-left: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .full-card img { 
+            width: 100%; height: auto; aspect-ratio: 21 / 9; 
+            object-fit: cover; display: block; border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-content { padding: 3rem; display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .card-title { font-size: 2.5rem; color: var(--accent); line-height: 1.2; }
+        .text-section h3 { margin-bottom: 0.8rem; color: var(--accent); font-size: 1.5rem; }
+        .card-text { font-size: 1.15rem; line-height: 1.8; margin-bottom: 1rem; opacity: 0.9; }
+
+        /* Стеклянная кнопка «На главную» */
+        .cta-button {
+            align-self: flex-start; margin-top: 2rem;
+            display: inline-block; padding: 0.9rem 2.5rem;
+            background: var(--glass); color: var(--text); text-decoration: none;
+            border-radius: 50px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px); box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+        .cta-button:hover { background: rgba(255, 255, 255, 0.3); border-color: var(--accent); transform: scale(1.05); }
+
+        /* Управление с интервалом */
+        .controls { 
+            position: fixed; bottom: 40px; right: 40px; 
+            display: flex; flex-direction: column; gap: 25px; z-index: 1000; 
+        }
+
+        .control-btn {
+            padding: 1.2rem; background: var(--glass); backdrop-filter: blur(10px);
+            border-radius: 50px; border: 1px solid rgba(255, 255, 255, 0.4);
+            color: var(--text); cursor: pointer; min-width: 220px; font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        footer { 
+            grid-area: footer; text-align: center; padding: 4rem; 
+            background: var(--header-bg); backdrop-filter: blur(15px); 
+            color: var(--text); border-top: 1px solid rgba(255, 255, 255, 0.2); 
+            margin-top: 40px; 
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 1100px) {
+            body { grid-template-columns: 1fr; grid-template-areas: "header" "main" "footer"; column-gap: 0; }
+            .ad-side { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Мирный атом</h1>
+    <p>Надёжность, проверенная временем</p>
+</header>
+
+<div class="controls">
+    <button id="theme-btn" class="control-btn" onclick="toggleTheme(event)">🌑 Тема</button>
+    <button class="control-btn" onclick="increaseFont(event)">🔍 Шрифт</button>
+</div>
+
+<aside class="ad-side ad-l"></aside>
+<aside class="ad-side ad-r"></aside>
+
+<main>
+    <article class="full-card">
+        <img src="maxresdefault.jpg" alt="Безопасность АЭС">
+        <div class="card-content">
+            <h2 class="card-title">Приоритет номер один</h2>
+            
+            <div class="text-section">
+                <p class="card-text">
+                    Безопасность современной атомной станции — это сложнейший комплекс инженерных решений. Сегодня АЭС считаются одними из самых защищенных объектов в мире.
+                </p>
+            </div>
+
+            <div class="text-section">
+                <h3>Глубокоэшелонированная защита</h3>
+                <p class="card-text">
+                    Принцип защиты строится на системе пяти физических барьеров. От топливной матрицы до мощной внешней оболочки (контайнмента), способной выдержать даже падение самолета.
+                </p>
+            </div>
+
+            <button onclick="navTo('index.html', event)" class="cta-button">← На главную</button>
+        </div>
+    </article>
+</main>
+
+<footer><p>© 2026 Мирный атом. Безопасность и прогресс.</p></footer>
+
+<script>
+    function applySettings() {
+        const isDark = localStorage.getItem('darkTheme') === 'true';
+        const btn = document.getElementById('theme-btn');
+        document.body.classList.toggle('dark-mode', isDark);
+        if(btn) btn.innerText = isDark ? "☀️ Светлая" : "🌑 Темная";
+        document.documentElement.style.fontSize = (localStorage.getItem('fontSize') || '16') + 'px';
+    }
+
+    function toggleTheme(event) {
+        if(event) event.preventDefault();
+        localStorage.setItem('darkTheme', !document.body.classList.contains('dark-mode'));
+        applySettings();
+    }
+
+    function increaseFont(event) {
+        if(event) event.preventDefault();
+        let s = parseInt(window.getComputedStyle(document.documentElement).fontSize);
+        localStorage.setItem('fontSize', s >= 28 ? 16 : s + 4);
+        applySettings();
+    }
+
+    function navTo(url, event) {
+        if(event) event.preventDefault();
+        localStorage.setItem('scrollPos', window.scrollY);
+        document.body.classList.add('page-exit');
+        setTimeout(() => { window.location.href = url; }, 600);
+    }
+
+    function restoreScroll() {
+        const pos = localStorage.getItem('scrollPos');
+        if(pos) {
+            window.scrollTo({ top: parseInt(pos), behavior: 'instant' });
+            localStorage.removeItem('scrollPos');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        applySettings();
+        setTimeout(restoreScroll, 50);
+    });
+</script>
+</body>
+</html>

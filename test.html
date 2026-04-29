@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опрос — Мирный атом</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #ffffff, #e2e7f0, #2a5298);
+            --text: #1a1a1a;
+            --glass: rgba(255, 255, 255, 0.4);
+            --accent: #21a1f1;
+            --header-bg: rgba(255, 255, 255, 0.3);
+        }
+
+        body.dark-mode {
+            --bg: radial-gradient(circle at top left, #1a1a1a, #0a0a0a, #000000);
+            --text: #f0f0f0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --header-bg: rgba(0, 0, 0, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); }
+
+        body {
+            background: var(--bg); background-attachment: fixed; color: var(--text);
+            display: grid; grid-template-columns: 200px 1fr 200px; grid-template-rows: auto 1fr auto;
+            grid-template-areas: "header header header" "ad-l main ad-r" "footer footer footer";
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        .page-exit { pointer-events: none; animation: glassOut 0.7s forwards; }
+        @keyframes glassOut { to { transform: scale(0.9); opacity: 0; filter: blur(20px); } }
+
+        header, footer { background: var(--header-bg); backdrop-filter: blur(15px); text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.2); z-index: 100; }
+        header { grid-area: header; padding: 2rem 1rem; }
+        footer { grid-area: footer; padding: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+
+        .ad-side { 
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; 
+            color: rgba(128, 128, 128, 0.3); font-weight: bold; writing-mode: vertical-rl; letter-spacing: 5px; 
+        }
+        .ad-l { grid-area: ad-l; border-right: 1px solid rgba(255, 255, 255, 0.1); }
+        .ad-r { grid-area: ad-r; border-left: 1px solid rgba(255, 255, 255, 0.1); }
+
+        main { grid-area: main; padding: 2rem; display: flex; justify-content: center; align-items: center; }
+        .survey-viewport { width: 100%; max-width: 700px; position: relative; height: 550px; }
+
+        .question-card {
+            position: absolute; width: 100%; background: var(--glass); border-radius: 30px; padding: 3rem;
+            backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transform: translateX(100%) scale(0.9); opacity: 0; visibility: hidden;
+        }
+        .question-card.active { transform: translateX(0) scale(1); opacity: 1; visibility: visible; }
+        .question-card.prev { transform: translateX(-100%) scale(0.9); opacity: 0; visibility: hidden; }
+
+        .question-text { font-size: 1.6rem; margin-bottom: 2rem; font-weight: 600; color: var(--accent); }
+        .option-btn {
+            width: 100%; margin-bottom: 12px; padding: 1.2rem; background: rgba(255, 255, 255, 0.1); 
+            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 15px; cursor: pointer; text-align: left; 
+            color: var(--text); font-size: 1.1rem;
+        }
+        .option-btn:hover { background: rgba(255, 255, 255, 0.2); border-color: var(--accent); transform: translateX(5px); }
+
+        /* КНОПКА ЗАВЕРШИТЬ: как была (тонкая, красная при наведении) */
+        .finish-anyway {
+            margin-top: 1.5rem; width: 100%; padding: 0.8rem; background: transparent; 
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
+            color: var(--text); cursor: pointer; font-size: 0.9rem; opacity: 0.6;
+        }
+        .finish-anyway:hover { opacity: 1; color: #ff4b4b; border-color: #ff4b4b; background: rgba(255, 75, 75, 0.05); }
+
+        /* КНОПКА НА ГЛАВНУЮ: теперь СТЕКЛЯННАЯ */
+        .glass-button {
+            display: inline-block; padding: 0.8rem 2.5rem; background: var(--glass);
+            color: var(--text); text-decoration: none; border-radius: 50px; font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer;
+        }
+        .glass-button:hover { transform: scale(1.05); background: rgba(255,255,255,0.3); border-color: var(--accent); }
+
+        /* МОДАЛЬНОЕ ОКНО */
+        #modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); 
+            backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        #modal-overlay.active { display: flex; }
+        #exit-modal {
+            width: 450px; background: var(--glass); backdrop-filter: blur(30px); border-radius: 30px; 
+            padding: 3rem; text-align: center; border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .checkmark-svg { width: 80px; height: 80px; margin: 0 auto 20px; }
+        .checkmark-circle { stroke: #4CAF50; stroke-width: 2; fill: none; stroke-dasharray: 166; stroke-dashoffset: 166; animation: stroke 0.6s forwards; }
+        .checkmark-check { stroke: #4CAF50; stroke-width: 4; fill: none; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s 0.6s forwards; }
+        @keyframes stroke { to { stroke-dashoffset: 0; } }
+
+        .controls { position: fixed; bottom: 25px; right: 25px; z-index: 200; }
+        .control-btn { padding: 1rem; background: var(--glass); backdrop-filter: blur(10px); border-radius: 50px; border: 1px solid rgba(255,255,255,0.3); color: var(--text); cursor: pointer; min-width: 180px; font-weight: bold; }
+
+        @media (max-width: 1100px) { body { grid-template-columns: 1fr; grid-template-areas: "header" "main" "footer"; } .ad-side { display: none; } }
+    </style>
+</head>
+<body>
+
+<div id="modal-overlay">
+    <div id="exit-modal">
+        <div id="modal-content">
+            <h2 style="margin-bottom: 10px;">Завершить?</h2>
+            <div style="margin-top: 25px;">
+                <button class="glass-button" onclick="finishSurvey(event)">Да, выйти</button>
+                <button class="glass-button" style="margin-left: 10px; opacity: 0.6;" onclick="closeModal(event)">Нет</button>
+            </div>
+        </div>
+        <div id="thanks-content" style="display: none;">
+            <svg class="checkmark-svg" viewBox="0 0 52 52">
+                <circle class="checkmark-circle" cx="26" cy="26" r="25" />
+                <path class="checkmark-check" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+            <h2 style="margin-bottom: 20px;">Спасибо за ответы!</h2>
+            <button class="glass-button" onclick="navTo('index.html', event)">На главную</button>
+        </div>
+    </div>
+</div>
+
+<header>
+    <h1>Мирный атом</h1>
+    <p id="progress">Вопрос 1 из 10</p>
+</header>
+
+<div class="controls">
+    <button id="theme-btn" class="control-btn" onclick="toggleTheme(event)">🌑 Тема</button>
+</div>
+
+<aside class="ad-side ad-l">ОПРОС</aside>
+<aside class="ad-side ad-r">ОПРОС</aside>
+
+<main><div class="survey-viewport" id="survey-viewport"></div></main>
+
+<footer><p>© 2026 Мирный атом. Безопасность и прогресс.</p></footer>
+
+<script>
+    const questions = [
+        { q: "Как вы оцениваете безопасность АЭС?", a: ["Высокая", "Средняя", "Низкая"] },
+        { q: "Нужна ли атомная энергия человечеству?", a: ["Да", "Нет", "Только временно"] },
+        { q: "Считаете ли вы АЭС экологичными?", a: ["Да", "Нет", "Спорно"] },
+        { q: "Доверяете ли вы автоматике на станциях?", a: ["Полностью", "Частично", "Нет"] },
+        { q: "Знаете ли вы об использовании атома в медицине?", a: ["Да", "Слышал", "Нет"] },
+        { q: "Готовы ли вы посетить экскурсию на АЭС?", a: ["Да", "Только в защите", "Нет"] },
+        { q: "Влияет ли АЭС на климат положительно?", a: ["Да, меньше CO2", "Не влияет", "Вредит"] },
+        { q: "Ваше отношение к ядерным отходам?", a: ["Решаемая проблема", "Опасно", "Не знаю"] },
+        { q: "Нужно ли строить новые малые АЭС?", a: ["Да", "Нет", "В удаленных местах"] },
+        { q: "Общий интерес к атомной науке?", a: ["Высокий", "Интересуюсь иногда", "Нет интереса"] }
+    ];
+
+    let currentIdx = 0;
+
+    function initSurvey() {
+        const viewport = document.getElementById('survey-viewport');
+        questions.forEach((item, i) => {
+            const card = document.createElement('div');
+            card.className = `question-card ${i === 0 ? 'active' : ''}`;
+            card.id = `card-${i}`;
+            card.innerHTML = `
+                <div class="question-text">${i + 1}. ${item.q}</div>
+                <div class="options">${item.a.map(ans => `<button class="option-btn" onclick="nextQuestion(event)">${ans}</button>`).join('')}</div>
+                <button class="finish-anyway" onclick="openModal(event)">Завершить опрос</button>
+            `;
+            viewport.appendChild(card);
+        });
+    }
+
+    function nextQuestion(event) {
+        if(event) event.preventDefault();
+        if (currentIdx < questions.length - 1) {
+            document.getElementById(`card-${currentIdx}`).className = 'question-card prev';
+            currentIdx++;
+            document.getElementById(`card-${currentIdx}`).className = 'question-card active';
+            document.getElementById('progress').innerText = `Вопрос ${currentIdx + 1} из ${questions.length}`;
+        } else { finishSurvey(); }
+    }
+
+    function openModal(event) { if(event) event.preventDefault(); document.getElementById('modal-overlay').classList.add('active'); }
+    function closeModal(event) { if(event) event.preventDefault(); document.getElementById('modal-overlay').classList.remove('active'); }
+
+    function finishSurvey(event) {
+        if(event) event.preventDefault();
+        document.getElementById('modal-overlay').classList.add('active');
+        document.getElementById('modal-content').style.display = 'none';
+        document.getElementById('thanks-content').style.display = 'block';
+    }
+
+    function applySettings() {
+        const isDark = localStorage.getItem('darkTheme') === 'true';
+        document.body.classList.toggle('dark-mode', isDark);
+        const btn = document.getElementById('theme-btn');
+        if(btn) btn.innerText = isDark ? "☀️ Светлая" : "🌑 Темная";
+    }
+
+    function toggleTheme(event) {
+        if(event) event.preventDefault();
+        localStorage.setItem('darkTheme', !document.body.classList.contains('dark-mode'));
+        applySettings();
+    }
+
+    function navTo(url, event) {
+        if(event) event.preventDefault();
+        document.body.classList.add('page-exit');
+        setTimeout(() => { window.location.href = url; }, 600);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { applySettings(); initSurvey(); });
+</script>
+</body>
+</html>

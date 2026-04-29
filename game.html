@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quantum Lab — Мирный атом</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #ffffff, #e2e7f0, #2a5298);
+            --text: #1a1a1a;
+            --glass: rgba(255, 255, 255, 0.2);
+            --accent: #21a1f1;
+            --green-glass: rgba(34, 197, 94, 0.3);
+            --header-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        body.dark-mode {
+            --bg: radial-gradient(circle at top left, #1a1a1a, #0a0a0a, #000000);
+            --text: #f0f0f0;
+            --glass: rgba(255, 255, 255, 0.03);
+            --header-bg: rgba(0, 0, 0, 0.4);
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: 'Segoe UI', sans-serif; 
+            user-select: none; 
+            -webkit-user-drag: none;
+        }
+
+        body {
+            background: var(--bg); background-attachment: fixed; color: var(--text);
+            display: grid; 
+            grid-template-columns: 320px 1fr 320px; 
+            grid-template-rows: auto 1fr auto;
+            grid-template-areas: "header header header" "side-l main side-r" "footer footer footer";
+            height: 100vh; overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .page-exit { pointer-events: none; animation: zoomOut 0.7s forwards; }
+        @keyframes zoomOut { to { transform: scale(0.9); opacity: 0; filter: blur(15px); } }
+
+        header { 
+            grid-area: header; background: var(--header-bg); backdrop-filter: blur(15px);
+            padding: 1.5rem; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative; z-index: 100;
+            display: flex; justify-content: center; align-items: center; gap: 12px;
+        }
+        header h1 { font-size: 1.6rem; letter-spacing: 1px; font-weight: 700; opacity: 0.9; }
+
+        .beta-tag {
+            background: var(--green-glass); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;
+            padding: 2px 10px; border-radius: 6px; font-size: 0.9rem; font-weight: 700; text-transform: uppercase;
+        }
+
+        .theme-toggle { 
+            position: absolute; right: 25px; 
+            background: var(--glass); border: 1px solid rgba(255,255,255,0.2);
+            color: var(--text); padding: 6px 16px; border-radius: 50px; cursor: pointer;
+            backdrop-filter: blur(10px); font-size: 0.85rem;
+        }
+
+        .side-panel { 
+            padding: 1.5rem; display: flex; flex-direction: column; gap: 12px; 
+            overflow-y: scroll; background: rgba(255, 255, 255, 0.01); backdrop-filter: blur(10px);
+            z-index: 50; scrollbar-width: none;
+        }
+        .side-panel::-webkit-scrollbar { display: none; }
+
+        .panel-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--accent); text-align: center; letter-spacing: 1px; margin-bottom: 5px; opacity: 0.8; }
+
+        .up-card { 
+            background: var(--glass); padding: 15px; border-radius: 18px; 
+            border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex; flex-direction: column; gap: 6px; 
+        }
+
+        .buy-btn { 
+            width: 100%; padding: 10px; border: none; border-radius: 10px; 
+            background: var(--accent); color: white; font-weight: 600; cursor: pointer; font-size: 0.8rem;
+        }
+        .buy-btn:disabled { background: rgba(100, 116, 139, 0.2); color: rgba(255,255,255,0.4); cursor: not-allowed; }
+
+        main { grid-area: main; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        
+        .stats-box { 
+            background: var(--glass); padding: 1.2rem 3rem; border-radius: 25px; 
+            backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center; margin-bottom: 2rem; 
+        }
+        .stats-box h2 { color: var(--accent); font-size: 3.2rem; font-weight: 800; }
+
+        .scene { width: 18rem; height: 18rem; perspective: 1200px; cursor: pointer; position: relative; }
+        .atom-3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; pointer-events: none; }
+        .nucleus-3d { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; animation: nucleusFloat 4s infinite ease-in-out; }
+        .sphere { position: absolute; width: 2.6rem; height: 2.6rem; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: inset -3px -3px 10px rgba(0,0,0,0.3); }
+        .red { background: radial-gradient(circle at 30% 30%, #ff6b6b, #a00); }
+        .cyan { background: radial-gradient(circle at 30% 30%, #40e0d0, #007); }
+        
+        .orbit { position: absolute; width: 100%; height: 100%; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 50%; transform-style: preserve-3d; }
+        .electron-path { position: absolute; width: 100%; height: 100%; transform-style: preserve-3d; animation: orbitRotate linear infinite; }
+        .electron { position: absolute; width: 1.2rem; height: 1.2rem; background: #21a1f1; border-radius: 50%; top: 50%; left: -0.6rem; }
+        
+        @keyframes orbitRotate { from { transform: rotateZ(0deg); } to { transform: rotateZ(360deg); } }
+        @keyframes nucleusFloat { 0%, 100% { transform: translate(-50%, -50%) translateY(0); } 50% { transform: translate(-50%, -50%) translateY(-15px); } }
+
+        .back-btn {
+            margin-top: 2rem; display: inline-block; padding: 0.7rem 2.5rem;
+            background: var(--glass); color: var(--text); text-decoration: none;
+            border-radius: 50px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px); cursor: pointer; font-size: 0.9rem;
+        }
+
+        footer { grid-area: footer; text-align: center; padding: 1rem; background: var(--header-bg); backdrop-filter: blur(10px); color: var(--text); font-size: 0.75rem; opacity: 0.4; }
+        .reset-link { cursor: pointer; text-decoration: underline; margin-left: 15px; }
+
+        .click-num { position: absolute; color: var(--accent); font-weight: 800; font-size: 2.2rem; pointer-events: none; animation: particle 0.8s forwards; z-index: 1000; }
+        @keyframes particle { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-120px); opacity: 0; } }
+    </style>
+</head>
+<body onload="initGame()">
+
+<header>
+    <h1>КВАНТОВАЯ ЛАБОРАТОРИЯ</h1>
+    <div class="beta-tag">BETA</div>
+    <button id="theme-btn" class="theme-toggle" onclick="toggleTheme(event)">🌑 Тема</button>
+</header>
+
+<aside class="side-panel side-l" id="shop-l"><div class="panel-title">Сила клика</div></aside>
+
+<main id="main-area">
+    <div class="stats-box">
+        <p style="font-size: 0.7rem; font-weight: 700; opacity: 0.5; letter-spacing: 1px; text-transform: uppercase;">Энергия (ГВт)</p>
+        <h2 id="energy-val">0</h2>
+        <div id="lvl-val" style="color: var(--accent); font-weight: 700; margin-top: 5px; letter-spacing: 2px; font-size: 0.9rem;">ВОДОРОД</div>
+    </div>
+
+    <div class="scene" id="atom-scene" onmousedown="handleAtomClick(event)">
+        <div class="atom-3d" id="atom-core">
+            <div class="orbit" style="transform: rotateY(0deg);"><div class="electron-path" style="animation-duration: 3s;"><div class="electron"></div></div></div>
+            <div class="orbit" style="transform: rotateX(65deg) rotateY(45deg);"><div class="electron-path" style="animation-duration: 4s;"><div class="electron"></div></div></div>
+            <div class="orbit" style="transform: rotateX(65deg) rotateY(-45deg);"><div class="electron-path" style="animation-duration: 5s;"><div class="electron"></div></div></div>
+            <div class="nucleus-3d">
+                <div class="sphere red" style="transform: translate(-50%, -50%) translateZ(15px);"></div>
+                <div class="sphere cyan" style="transform: translate(-10%, -40%) translateZ(-10px);"></div>
+                <div class="sphere red" style="transform: translate(-80%, -20%) translateZ(5px);"></div>
+            </div>
+        </div>
+    </div>
+    
+    <button class="back-btn" onclick="navTo('index.html', event)">← В МЕНЮ</button>
+</main>
+
+<aside class="side-panel side-r" id="shop-r"><div class="panel-title">Авто-сбор</div></aside>
+
+<footer>
+    © 2026 Мирный атом. Quantum Energy Research. 
+    <span class="reset-link" onclick="resetGame()">Сбросить прогресс</span>
+</footer>
+
+<script>
+    let energy = 0;
+    let clickPower = 1;
+    let autoPower = 0;
+    let totalCollected = 0;
+
+    const upgrades = [
+        { id: 'c1', name: 'Лазер', cost: 15, power: 1, type: 'click', desc: '+1 ГВт за клик' },
+        { id: 'c2', name: 'Ионный луч', cost: 200, power: 10, type: 'click', desc: '+10 ГВт за клик' },
+        { id: 'c3', name: 'Пушка Гаусса', cost: 2500, power: 80, type: 'click', desc: '+80 ГВт за клик' },
+        { id: 'c4', name: 'Разлом', cost: 15000, power: 500, type: 'click', desc: '+500 ГВт за клик' },
+        { id: 'a1', name: 'Датчик', cost: 40, power: 2, type: 'auto', desc: '+2 ГВт/сек' },
+        { id: 'a2', name: 'Генератор', cost: 500, power: 20, type: 'auto', desc: '+20 ГВт/сек' },
+        { id: 'a3', name: 'Реактор', cost: 4000, power: 150, type: 'auto', desc: '+150 ГВт/сек' },
+        { id: 'a4', name: 'Синтез', cost: 30000, power: 1200, type: 'auto', desc: '+1200 ГВт/сек' }
+    ];
+
+    function initGame() {
+        applySettings();
+        loadGame(); // ЗАГРУЗКА
+        renderShops();
+        updateUI();
+        
+        setInterval(() => {
+            if(autoPower > 0) { addEnergy(autoPower); updateUI(); }
+        }, 1000);
+
+        // Авто-сохранение каждые 5 секунд
+        setInterval(saveGame, 5000);
+    }
+
+    function saveGame() {
+        const gameData = {
+            energy,
+            clickPower,
+            autoPower,
+            totalCollected,
+            costs: upgrades.map(u => u.cost)
+        };
+        localStorage.setItem('quantumLabSave', JSON.stringify(gameData));
+    }
+
+    function loadGame() {
+        const saved = localStorage.getItem('quantumLabSave');
+        if (saved) {
+            const data = JSON.parse(saved);
+            energy = data.energy || 0;
+            clickPower = data.clickPower || 1;
+            autoPower = data.autoPower || 0;
+            totalCollected = data.totalCollected || 0;
+            if (data.costs) {
+                data.costs.forEach((cost, i) => upgrades[i].cost = cost);
+            }
+        }
+    }
+
+    function resetGame() {
+        if (confirm("Вы уверены, что хотите сбросить весь прогресс?")) {
+            localStorage.removeItem('quantumLabSave');
+            location.reload();
+        }
+    }
+
+    function addEnergy(amount) {
+        energy += amount; totalCollected += amount; checkLevel();
+    }
+
+    function handleAtomClick(e) {
+        e.preventDefault();
+        addEnergy(clickPower);
+        updateUI();
+        createClickEffect(e.clientX, e.clientY);
+    }
+
+    function createClickEffect(x, y) {
+        const num = document.createElement('div');
+        num.className = 'click-num';
+        num.innerText = `+${clickPower}`;
+        num.style.left = (x - 20) + 'px';
+        num.style.top = (y - 40) + 'px';
+        document.body.appendChild(num);
+        setTimeout(() => num.remove(), 800);
+    }
+
+    function renderShops() {
+        const left = document.getElementById('shop-l');
+        const right = document.getElementById('shop-r');
+        left.innerHTML = '<div class="panel-title">Сила клика</div>';
+        right.innerHTML = '<div class="panel-title">Авто-сбор</div>';
+
+        upgrades.forEach(up => {
+            const card = document.createElement('div');
+            card.className = 'up-card';
+            card.innerHTML = `
+                <strong>${up.name}</strong>
+                <p style="font-size:0.75rem; opacity:0.6; margin: 3px 0;">${up.desc}</p>
+                <button class="buy-btn" id="btn-${up.id}" onclick="buyUpgrade('${up.id}', event)">Купить: ${up.cost}</button>
+            `;
+            if(up.type === 'click') left.appendChild(card);
+            else right.appendChild(card);
+        });
+    }
+
+    function buyUpgrade(id, e) {
+        if(e) e.preventDefault();
+        const up = upgrades.find(u => u.id === id);
+        if(energy >= up.cost) {
+            energy -= up.cost;
+            if(up.type === 'click') clickPower += up.power;
+            else autoPower += up.power;
+            up.cost = Math.floor(up.cost * 1.6);
+            renderShops(); // Перерисовываем, чтобы обновить цену
+            updateUI();
+            saveGame(); // Сохраняем сразу после покупки
+        }
+    }
+
+    function checkLevel() {
+        const elements = [
+            { limit: 0, name: "ВОДОРОД" }, { limit: 1000, name: "ГЕЛИЙ" }, 
+            { limit: 10000, name: "ЛИТИЙ" }, { limit: 50000, name: "БЕРИЛЛИЙ" }, { limit: 200000, name: "УРАН" }
+        ];
+        let currentLevel = "ВОДОРОД";
+        for (let i = elements.length - 1; i >= 0; i--) {
+            if (totalCollected >= elements[i].limit) { currentLevel = elements[i].name; break; }
+        }
+        document.getElementById('lvl-val').innerText = currentLevel;
+    }
+
+    function updateUI() {
+        document.getElementById('energy-val').innerText = Math.floor(energy);
+        upgrades.forEach(up => { 
+            const btn = document.getElementById(`btn-${up.id}`);
+            if(btn) btn.disabled = energy < up.cost; 
+        });
+    }
+
+    function applySettings() {
+        const isDark = localStorage.getItem('darkTheme') === 'true';
+        document.body.classList.toggle('dark-mode', isDark);
+        const btn = document.getElementById('theme-btn');
+        if(btn) btn.innerText = isDark ? "☀️ Светлая" : "🌑 Темная";
+    }
+
+    function toggleTheme(e) {
+        if(e) e.preventDefault();
+        localStorage.setItem('darkTheme', !document.body.classList.contains('dark-mode'));
+        applySettings();
+    }
+
+    function navTo(url, e) {
+        if(e) e.preventDefault();
+        saveGame(); // Сохраняем перед уходом
+        document.body.classList.add('page-exit');
+        setTimeout(() => { window.location.href = url; }, 600);
+    }
+</script>
+</body>
+</html>
